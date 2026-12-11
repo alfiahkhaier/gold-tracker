@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pantau Emas</title>
+<style>
+:root{--ac:#6b46c1;--cr:#f7f0e3;--cd:#fffaf0;--tx:#2a1f3d;--mu:#7d7091;--bd:#e4d8c4;--up:#1a7f4b;--dn:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background-color:var(--cr);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 4L68 36 36 68 4 36z' fill='none' stroke='%236b46c1' stroke-opacity='.09' stroke-width='1.5'/%3E%3Cpath d='M36 20L52 36 36 52 20 36z' fill='%236b46c1' fill-opacity='.04'/%3E%3C/svg%3E")}
+header{background:linear-gradient(135deg,var(--ac),#2e1a5c);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 22px;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);margin-bottom:-10px}
+header h1{margin:0 auto;max-width:980px;font-size:22px}
+main{max-width:980px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 0 rgba(107,70,193,.08)}
+h2{font-size:15px;margin:0 0 10px;color:var(--ac)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.s small{display:block;color:var(--mu)}.s b{font-size:19px}.up{color:var(--up)}.dn{color:var(--dn)}
+nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-top:14px}
+nav button{width:auto;white-space:nowrap;background:var(--cd);color:var(--tx);border:1px solid var(--bd)}nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:2px}
+input,select,button{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--bd);background:#fff;color:var(--tx);width:100%}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer;font-weight:600}button.g{background:none;color:var(--mu);border:1px solid var(--bd);width:auto;padding:3px 8px;font-weight:400}
+.al{background:#efe6ff;border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.al button{width:auto;padding:3px 10px;background:none;color:var(--ac);border:1px solid var(--ac)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--mu)}
+.pane{display:none}.pane.on{display:block}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.note{font-size:12px;color:var(--mu)}
+</style></head><body>
+<header><h1>🪙 Pantau Emas</h1></header>
+<main>
+<nav id="nav"><button data-t="d" class="on">Dashboard</button><button data-t="a">Aset</button><button data-t="t">Target</button><button data-t="s">Pengaturan</button></nav>
+<div id="al"></div>
+
+<div class="card"><div class="grid">
+<div class="s"><small>Harga jual / gram</small><b id="pj"></b></div>
+<div class="s"><small>Harga buyback / gram</small><b id="pb"></b></div>
+<div class="s"><small id="st"></small><button id="rf" style="margin-top:4px">Perbarui harga</button></div></div></div>
+
+<section class="pane on" id="d"><div class="card"><h2>Ringkasan Aset</h2><div class="grid" id="dash"></div></div></section>
+
+<section class="pane" id="a">
+<div class="card"><h2>Tambah Emas</h2><div class="grid">
+<div><label>Tanggal dibeli</label><input type="date" id="td"></div>
+<div><label>Berat (gram)</label><input type="number" id="bw" min="0" step="0.01"></div>
+<div><label>Harga beli total (Rp)</label><input type="number" id="hb" min="0"></div>
+<div><label>Untuk target (opsional)</label><select id="tg"></select></div>
+<div style="align-self:end"><button id="add">Tambah</button></div></div></div>
+<div class="card"><h2>Catatan Emas</h2><div class="tw"><table><thead><tr><th>Tanggal</th><th>Berat</th><th>Harga beli</th><th>Nilai kini</th><th>Untung/Rugi</th><th>Target</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
+
+<section class="pane" id="t">
+<div class="card"><h2>Target Tabungan Emas</h2><div class="grid">
+<div><label>Kebutuhan</label><input id="tn" placeholder="mis. Dana haji"></div>
+<div><label>Jumlah target (Rp)</label><input type="number" id="ta" min="0"></div>
+<div><label>Tercapai pada (bulan-tahun)</label><input type="month" id="tm"></div>
+<div style="align-self:end"><button id="addt">Buat target</button></div></div>
+<p class="note">Pilih target saat menambah emas di menu Aset. Nilai emas yang ditautkan dihitung sebagai progres.</p></div>
+<div id="tl"></div></section>
+
+<section class="pane" id="s">
+<div class="card"><h2>Pengaturan</h2><div class="grid">
+<div><label>Alert kenaikan harian (%)</label><input type="number" id="th" min="0.5" step="0.5"></div>
+<div><label>Nilai aset dihitung dengan</label><select id="bs"><option value="bb">Harga buyback</option><option value="j">Harga jual</option></select></div>
+<div><label>Nisab emas (gram)</label><input type="number" id="ns" min="1"></div>
+<div><label>Warna aksen</label><input type="color" id="ac" style="padding:2px;height:38px"></div></div>
+<p class="note">Nisab emas menurut kaidah zakat: 85 gram emas murni, kadar 2,5%, dimiliki satu tahun (haul).</p></div>
+<div class="card"><h2>Harga manual (cadangan)</h2><div class="grid">
+<div><label>Jual (Rp/gram)</label><input type="number" id="mj"></div>
+<div><label>Buyback (Rp/gram)</label><input type="number" id="mb"></div>
+<div style="align-self:end"><button id="mp">Simpan harga manual</button></div></div></div></section>
+</main>
+<script>
+const K="goldTracker1",T=new Date().toISOString().slice(0,10),M=T.slice(0,7);
+const D={items:[],targets:[],hist:{},price:{jual:2540000,bb:2335000,src:"contoh awal",t:""},cfg:{th:5,basis:"bb",ac:"#6b46c1",nisab:85},dis:{}};
+let S=D;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)))}catch(e){}
+S.cfg=Object.assign({},D.cfg,S.cfg);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID"),sg=n=>(n>=0?"+":"−")+rp(Math.abs(n));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const unit=()=>S.cfg.basis==="bb"?S.price.bb:S.price.jual;
+let status="";
+function setP(j,b,src){const est=!(b>0);if(!est)S.ratio=b/j;const bb=est?Math.round(j*(S.ratio||.92)):b;S.price={jual:j,bb,src:src+(est?" (buyback estimasi)":""),t:new Date().toLocaleString("id-ID")};S.hist[T]={jual:j,bb}}
+async function load(){status="Memperbarui harga…";render();let ok=0;
+for(let n=0;n<2&&!ok;n++){try{const r=await fetch("/.netlify/functions/harga"),j=await r.json();if(!r.ok||!j.jual)throw 0;setP(j.jual,j.buyback,j.sumber);status="Otomatis dari "+S.price.src+", "+S.price.t;ok=1}catch(e){await new Promise(r=>setTimeout(r,1500))}}
+if(!ok)status="Semua sumber otomatis gagal. Memakai harga terakhir ("+S.price.src+"). Isi manual di Pengaturan.";
+save();render()}
+function render(){
+document.documentElement.style.setProperty("--ac",S.cfg.ac);
+$("pj").textContent=rp(S.price.jual);$("pb").textContent=rp(S.price.bb);$("st").textContent=status;
+const u=unit();let g=0,mod=0,nil=0,rows="";
+S.items.slice().sort((a,b)=>b.d.localeCompare(a.d)).forEach(i=>{const v=u*i.w,p=v-i.h,t=S.targets.find(x=>x.id===i.tg);g+=i.w;mod+=i.h;nil+=v;
+rows+=`<tr><td>${i.d}</td><td>${i.w} g</td><td>${rp(i.h)}</td><td>${rp(v)}</td><td class="${p>=0?"up":"dn"}">${sg(p)}</td><td>${t?esc(t.n):"-"}</td><td><button class="g" onclick="delI(${i.id})">Hapus</button></td></tr>`});
+$("rows").innerHTML=rows||'<tr><td colspan="7" style="text-align:center;color:var(--mu)">Belum ada emas</td></tr>';
+const pl=nil-mod;$("dash").innerHTML=`<div class="s"><small>Total emas</small><b>${g.toFixed(2)} g</b></div><div class="s"><small>Nilai total</small><b>${rp(nil)}</b></div><div class="s"><small>Total modal</small><b>${rp(mod)}</b></div><div class="s"><small>Untung/Rugi</small><b class="${pl>=0?"up":"dn"}">${sg(pl)} (${(mod?pl/mod*100:0).toFixed(1)}%)</b></div><div class="s"><small>Nisab zakat</small><b>${g.toFixed(1)} / ${S.cfg.nisab} g</b></div>`;
+$("tg").innerHTML='<option value="">Tanpa target</option>'+S.targets.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join("");
+$("tl").innerHTML=S.targets.map(t=>{const c=S.items.filter(i=>i.tg===t.id).reduce((a,i)=>a+i.w*u,0),pc=Math.min(100,c/t.a*100),now=new Date(),[y,m]=t.m.split("-"),left=(y-now.getFullYear())*12+(m-1-now.getMonth());
+return `<div class="card"><b>${esc(t.n)}</b> <button class="g" style="float:right" onclick="delT(${t.id})">Hapus</button><div class="bar"><i style="width:${pc}%"></i></div>${rp(c)} dari ${rp(t.a)} (${pc.toFixed(0)}%), target ${t.m}<br><span class="note">${c>=t.a?"Target tercapai 🎉":left>0?`Kurang ${rp(t.a-c)}, sekitar ${rp((t.a-c)/left)} per bulan selama ${left} bulan`:"Batas waktu sudah lewat"}</span></div>`}).join("")||'<p class="note">Belum ada target.</p>';
+$("th").value=S.cfg.th;$("bs").value=S.cfg.basis==="bb"?"bb":"j";$("ns").value=S.cfg.nisab;$("ac").value=S.cfg.ac;
+alerts(g)}
+function alerts(g){const A=[],ds=Object.keys(S.hist).sort(),pd=ds.filter(d=>d<T).pop();
+if(pd){const ch=(S.price.jual/S.hist[pd].jual-1)*100;if(ch>=S.cfg.th)A.push({k:"n"+T,t:`📈 Harga emas naik ${ch.toFixed(1)}% dibanding ${pd} (batas alert ${S.cfg.th}%)`})}
+if(g>=S.cfg.nisab)A.push({k:"z"+M,t:"🕌 Ayo bayar zakat karena asetmu sudah sampai nisab. Zakat 2,5% dari nilai emas yang sudah dimiliki satu tahun."});
+$("al").innerHTML=A.filter(a=>!S.dis[a.k]).map(a=>`<div class="al"><span>${a.t}</span><button onclick="dis('${a.k}')">Tutup</button></div>`).join("")}
+window.dis=k=>{S.dis[k]=1;save();render()};
+window.delI=id=>{S.items=S.items.filter(i=>i.id!==id);save();render()};
+window.delT=id=>{S.targets=S.targets.filter(t=>t.id!==id);S.items.forEach(i=>{if(i.tg===id)i.tg=null});save();render()};
+$("td").value=T;
+$("add").onclick=()=>{const w=+$("bw").value,h=+$("hb").value,d=$("td").value;if(!(w>0&&h>0&&d))return;S.items.push({id:Date.now(),d,w,h,tg:+$("tg").value||null});$("bw").value=$("hb").value="";save();render()};
+$("addt").onclick=()=>{const n=$("tn").value.trim(),a=+$("ta").value,m=$("tm").value;if(!(n&&a>0&&m))return;S.targets.push({id:Date.now(),n,a,m});$("tn").value=$("ta").value="";save();render()};
+$("th").onchange=()=>{S.cfg.th=+$("th").value||5;save();render()};
+$("bs").onchange=()=>{S.cfg.basis=$("bs").value;save();render()};
+$("ns").onchange=()=>{S.cfg.nisab=+$("ns").value||85;save();render()};
+$("ac").oninput=()=>{S.cfg.ac=$("ac").value;save();render()};
+$("mp").onclick=()=>{const j=+$("mj").value,b=+$("mb").value;if(!(j>0))return;setP(j,b,"manual");status="Harga manual, "+S.price.t;save();render()};
+$("rf").onclick=load;
+$("nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll(".pane,nav button").forEach(x=>x.classList.remove("on"));$(t).classList.add("on");e.target.classList.add("on")};
+render();load();setInterval(load,1800000);
+</script></body></html>
